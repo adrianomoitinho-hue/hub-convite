@@ -34,10 +34,14 @@ details p{color:var(--mut);font-size:14px;margin-top:8px}
 footer{margin-top:36px;padding:22px 0;border-top:1px solid var(--line);font-size:10px;color:var(--mut);text-align:center}
 .fix{position:fixed;left:0;right:0;bottom:0;background:rgba(11,18,32,.96);border-top:1px solid var(--line);padding:12px 20px}
 .fix .btn{max-width:520px;margin:0 auto;font-size:17px;padding:14px}
-.recado{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
-.recado b{display:block;font-size:14px;margin-bottom:8px}
-.recado audio{width:100%;height:42px}
-.recado span{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.recado{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:linear-gradient(135deg,#143826,#0f2a45);border:1.5px solid var(--acc);border-radius:16px;padding:14px 16px;margin-bottom:18px;color:var(--txt);font:inherit;cursor:pointer;box-shadow:0 6px 22px rgba(34,197,94,.18)}
+.recado .pb{flex:0 0 54px;height:54px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center}
+.recado .pb svg{width:24px;height:24px;fill:#04210f}
+.recado .tx{flex:1;min-width:0}
+.recado .tx b{display:block;font-size:16px;line-height:1.25}
+.recado .tx small{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+.recado .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:9px;overflow:hidden}
+.recado .bar i{display:block;height:100%;width:0;background:var(--acc)}
 </style>
 </head>
 <body>
@@ -45,7 +49,11 @@ footer{margin-top:36px;padding:22px 0;border-top:1px solid var(--line);font-size
 <div class="w">
   <h1>Grave tarefas do seu dia a dia pelo celular e <em>receba por hora aprovada</em></h1>
   <p class="sub">O Hub paga quem grava, em vídeo, atividades comuns de casa ou do trabalho. As gravações ajudam a treinar robôs e modelos de IA. Sem experiência e com kit inicial gratuito.</p>
-  <div class="recado"><b>Ouça o recado do Adriano (55 s)</b><audio controls preload="none" src="recado-adriano.mp3"></audio><span>Toque em play para ouvir.</span></div>
+  <button type="button" class="recado" id="recado" aria-label="Ouvir o recado do Adriano">
+    <span class="pb"><svg id="ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+    <span class="tx"><b>Ouça o recado do Adriano</b><small id="rt">55 segundos &middot; toque para ouvir</small><span class="bar"><i id="rb"></i></span></span>
+  </button>
+  <audio id="au" preload="none" src="recado-adriano.mp3"></audio>
   <a class="btn" id="cta1" href="https://wa.me/5571997038021?text=HUB">Quero meu convite no WhatsApp</a>
   <p class="small">Resposta pelo WhatsApp. Sem custo para pedir.</p>
 
@@ -73,5 +81,17 @@ footer{margin-top:36px;padding:22px 0;border-top:1px solid var(--line);font-size
   <footer>Adriano Moitinho &middot; AmoLógica &middot; Indicador independente do Hub. Leia as regras de adesão.</footer>
 </div>
 <div class="fix"><a class="btn" id="cta3" href="https://wa.me/5571997038021?text=HUB">Quero meu convite (HUB)</a></div>
+<script>
+(function(){
+  var au=document.getElementById('au'),bt=document.getElementById('recado'),ic=document.getElementById('ico'),rt=document.getElementById('rt'),rb=document.getElementById('rb');
+  var PLAY='M8 5v14l11-7z',PAUSE='M6 5h4v14H6zM14 5h4v14h-4z';
+  function f(t){t=Math.floor(t||0);return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2);}
+  bt.addEventListener('click',function(){ if(au.paused){au.play();}else{au.pause();} });
+  au.addEventListener('play',function(){ic.firstChild.setAttribute('d',PAUSE);});
+  au.addEventListener('pause',function(){ic.firstChild.setAttribute('d',PLAY);});
+  au.addEventListener('timeupdate',function(){ if(au.duration){rb.style.width=(au.currentTime/au.duration*100)+'%';rt.textContent=f(au.currentTime)+' / '+f(au.duration)+' \u00b7 toque para pausar';} });
+  au.addEventListener('ended',function(){rb.style.width='0';rt.textContent='Ouvir de novo';ic.firstChild.setAttribute('d',PLAY);});
+})();
+</script>
 </body>
 </html>
